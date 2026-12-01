@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Air Masses &amp; Weather Fronts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#e9f3ff; --paper:#ffffff; --ink:#14243d; --muted:#4a5d78; --line:#cfe0f5;
+  --cold:#2563d9; --cold-soft:#d7e5ff; --warm:#e0393e; --warm-soft:#ffe0d6;
+  --occ:#7b3fb5; --occ-soft:#ece0fb; --sun:#ffc33d; --sea:#bfe3f7; --land:#cfe8b4; --land-edge:#8fbf6a;
+  --good:#1d8f4e; --good-soft:#dcf5e6; --bad:#c9353a; --bad-soft:#fde2e2;
+  --hero1:#0d3a73; --hero2:#2a7fd4; --cloud:#ffffff; --cloud-edge:#a9b9cc; --ground:#9a7b55;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --sky:#0c1829; --paper:#13243b; --ink:#ecf3ff; --muted:#a9bcd8; --line:#29466b;
+    --cold-soft:#1b3463; --warm-soft:#4a2224; --occ-soft:#35204f; --sea:#17405e; --land:#2f4a2a; --land-edge:#5d8a46;
+    --good-soft:#163d28; --bad-soft:#4a1e22; --cloud:#dfe7f2; --cloud-edge:#7c8ea6; --ground:#6b5236;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --sky:#0c1829; --paper:#13243b; --ink:#ecf3ff; --muted:#a9bcd8; --line:#29466b;
+  --cold-soft:#1b3463; --warm-soft:#4a2224; --occ-soft:#35204f; --sea:#17405e; --land:#2f4a2a; --land-edge:#5d8a46;
+  --good-soft:#163d28; --bad-soft:#4a1e22; --cloud:#dfe7f2; --cloud-edge:#7c8ea6; --ground:#6b5236;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:"Lexend",Verdana,"Trebuchet MS",sans-serif;font-size:18px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--hero1)}
+h1,h2,h3{font-family:"Titan One","Arial Rounded MT Bold",Verdana,sans-serif;font-weight:400;line-height:1.15;margin:0 0 .5em}
+h2{font-size:clamp(1.6rem,4vw,2.2rem)}
+h3{font-size:1.3rem}
+img,svg{max-width:100%}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* progress bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero1);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.bar .track{flex:1;height:14px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;width:0;background:linear-gradient(90deg,var(--sun),#ff8f3d);border-radius:99px;transition:width .5s}
+.bar .count{font-size:.9rem;white-space:nowrap}
+.bar nav{display:flex;gap:6px}
+.bar nav a{color:#fff;text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px}
+@media (max-width:720px){.bar nav{display:none}}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--hero1),var(--hero2));color:#fff;padding:28px 20px 0;overflow:hidden;position:relative}
+.hero-inner{max-width:900px;margin:0 auto}
+.logo-slot{display:block;max-height:90px;margin:0 0 10px}
+.hero h1{font-size:clamp(2.4rem,8vw,4.6rem);margin:0;letter-spacing:.5px}
+.hero p{max-width:40em;font-size:1.1rem;opacity:.95}
+.hero-front{display:block;width:100%;height:110px;margin-top:10px}
+.hero-front .mover{animation:sweep 12s linear infinite}
+@keyframes sweep{from{transform:translateX(-30%)}to{transform:translateX(30%)}}
+
+main{max-width:900px;margin:0 auto;padding:18px 16px 40px}
+section.part{background:var(--paper);border-radius:22px;padding:26px 22px;margin:26px 0;border:2px solid var(--line)}
+.part-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.step{display:inline-block;background:var(--hero1);color:#fff;border-radius:99px;padding:2px 12px;font-size:.85rem;margin-bottom:6px}
+.listen{background:var(--sun);color:#3a2a00;border:none;border-radius:99px;padding:8px 16px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.listen.on{background:#ff8f3d;color:#fff}
+.teach p{margin:.6em 0}
+.big-idea{background:var(--cold-soft);border-left:6px solid var(--cold);border-radius:12px;padding:12px 16px;margin:14px 0}
+.howto{background:var(--paper);border:2px dashed var(--line);border-radius:18px;padding:14px 18px;margin-top:18px}
+.howto ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.vocab{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vocab span{background:var(--sky);border:2px solid var(--line);border-radius:99px;padding:3px 12px;font-size:.9rem}
+
+/* air mass map */
+.map-wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start;margin-top:12px}
+@media (max-width:760px){.map-wrap{grid-template-columns:1fr}}
+.am-map{width:100%;height:auto;border-radius:16px;background:var(--sea)}
+.am-map .land{fill:var(--land);stroke:var(--land-edge);stroke-width:3}
+.am{cursor:pointer}
+.am circle{stroke:#fff;stroke-width:3;transition:transform .2s}
+.am:hover circle,.am.sel circle{stroke:var(--sun);stroke-width:6}
+.am text{font-family:"Titan One",Verdana,sans-serif;fill:#fff;font-size:22px;pointer-events:none}
+.am-info{background:var(--sky);border-radius:16px;padding:16px;border:2px solid var(--line);min-height:200px}
+.am-info .code{font-family:"Titan One",Verdana,sans-serif;font-size:2.4rem;line-height:1}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.85rem;margin:4px 4px 0 0;background:var(--paper);border:2px solid var(--line)}
+
+/* name builder */
+.builder{display:grid;gap:14px;margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:3px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 14px;text-align:left;flex:1;min-width:160px}
+.seg button.sel{border-color:var(--cold);background:var(--cold-soft)}
+.seg button b{font-family:"Titan One",Verdana,sans-serif;font-size:1.3rem;font-weight:400;margin-right:6px}
+.result{display:flex;gap:16px;align-items:center;background:var(--sky);border-radius:16px;padding:14px 16px;border:2px solid var(--line)}
+.result .code{font-family:"Titan One",Verdana,sans-serif;font-size:3rem;min-width:2.2em;text-align:center;color:var(--cold)}
+
+/* fronts */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tabs button{border:3px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 16px;font-weight:700}
+.tabs button[aria-selected="true"]{color:#fff;border-color:transparent}
+.tabs button[data-f="cold"][aria-selected="true"]{background:var(--cold)}
+.tabs button[data-f="warm"][aria-selected="true"]{background:var(--warm)}
+.tabs button[data-f="stat"][aria-selected="true"]{background:linear-gradient(90deg,var(--cold),var(--warm))}
+.tabs button[data-f="occ"][aria-selected="true"]{background:var(--occ)}
+.fpanel{display:none}
+.fpanel.show{display:block}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media (max-width:700px){.fgrid{grid-template-columns:1fr}}
+.fbox{background:var(--sky);border-radius:14px;padding:12px 14px;border:2px solid var(--line)}
+.fbox h4{margin:0 0 4px;font-size:1rem}
+.symbol{width:100%;max-width:320px;height:auto;background:var(--paper);border-radius:10px;border:2px solid var(--line)}
+.xsec-wrap{position:relative}
+.xsec{width:100%;height:auto;border-radius:14px;background:linear-gradient(180deg,#bfe0ff,#e8f4ff)}
+:root[data-theme="dark"] .xsec{background:linear-gradient(180deg,#24456e,#36608f)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .xsec{background:linear-gradient(180deg,#24456e,#36608f)}}
+.xsec text{font-family:"Lexend",Verdana,sans-serif;font-size:15px;font-weight:700}
+.play{position:absolute;right:10px;bottom:10px;border:none;border-radius:99px;background:var(--hero1);color:#fff;padding:6px 14px;font-weight:700}
+.coldair{fill:#5b8ff0;opacity:.85}
+.warmair{fill:#ff9c7a;opacity:.55}
+.coolair{fill:#8fb4f5;opacity:.8}
+.cloud{fill:var(--cloud);stroke:var(--cloud-edge);stroke-width:2}
+.drop{stroke:#2f6fde;stroke-width:3;stroke-linecap:round}
+.ground{fill:var(--ground)}
+.arrow{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:14 10}
+.playing .slide{animation:slide 3.5s ease-in-out infinite alternate}
+.playing .drop{animation:fall .9s linear infinite}
+.playing .arrow{animation:dash 1.2s linear infinite}
+.playing .lift{animation:lift 3.5s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@keyframes fall{from{transform:translateY(-8px);opacity:0}30%{opacity:1}to{transform:translateY(22px);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-48}}
+@keyframes lift{from{transform:translateY(8px)}to{transform:translateY(-10px)}}
+
+/* questions */
+.checks{margin-top:22px;display:grid;gap:16px}
+.checks-title{display:flex;align-items:center;gap:8px;font-family:"Titan One",Verdana,sans-serif;font-size:1.2rem;margin-top:22px}
+.q{border:3px solid var(--line);border-radius:18px;padding:16px;background:var(--paper)}
+.q-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.q-num{font-family:"Titan One",Verdana,sans-serif;background:var(--hero2);color:#fff;border-radius:12px;padding:2px 10px;font-size:1rem}
+.q-prompt{font-weight:500;margin:8px 0 12px}
+.q .mini{border:none;background:var(--sky);border-radius:99px;padding:6px 10px;font-size:.95rem}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:3px solid var(--line);background:var(--paper);border-radius:14px;padding:12px 14px;min-height:52px}
+.opt:hover:not([disabled]){border-color:var(--hero2)}
+.opt .let{font-family:"Titan One",Verdana,sans-serif;background:var(--sky);border-radius:8px;min-width:32px;text-align:center}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.dim{opacity:.55}
+.fb{display:none;margin-top:12px;border-radius:12px;padding:10px 14px}
+.fb.show{display:block}
+.fb.good{background:var(--good-soft);border-left:6px solid var(--good)}
+.fb.bad{background:var(--bad-soft);border-left:6px solid var(--bad)}
+.data-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+.data-table th,.data-table td{border:2px solid var(--line);padding:6px 10px;text-align:left}
+.data-table th{background:var(--sky)}
+.table-scroll{overflow-x:auto}
+
+.fl-map{width:100%;height:auto;border-radius:16px;background:var(--sea);margin-top:8px}
+.fl-map .land{fill:var(--land);stroke:var(--land-edge);stroke-width:3}
+.fl-map text{font-family:"Lexend",Verdana,sans-serif;font-weight:700;font-size:16px;fill:var(--ink)}
+
+/* results */
+#results{display:none;text-align:center;background:linear-gradient(180deg,var(--hero1),var(--hero2));color:#fff;border:none}
+#results.show{display:block}
+#results .score{font-family:"Titan One",Verdana,sans-serif;font-size:clamp(3rem,12vw,6rem);line-height:1}
+#results button{background:var(--sun);color:#3a2a00;border:none;border-radius:99px;padding:10px 20px;font-weight:700;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 16px 30px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion: reduce){
+  .hero-front .mover,.playing .slide,.playing .drop,.playing .arrow,.playing .lift{animation:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="bar" role="status">
+  <span>⛅</span>
+  <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+  <span class="count" id="count">0 / 14 answered</span>
+  <nav><a href="#p1">Air masses</a><a href="#p2">Types</a><a href="#p3">Fronts</a><a href="#p4">Florida</a></nav>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <!-- Literacy Locksmith logo goes here -->
+    <h1>Air Masses &amp; Weather Fronts</h1>
+    <p>Why does Florida feel like a sauna in July but suddenly turn chilly in January? The answer is giant blobs of air on the move, and the battle lines where they meet.</p>
+    <div class="howto" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff">
+      <ul>
+        <li>📖 Read each part from top to bottom.</li>
+        <li>🔊 Tap <b>Listen</b> to hear it read to you.</li>
+        <li>👆 Tap the map and buttons to explore.</li>
+        <li>✅ You get <b>one try</b> on each question, so read carefully!</li>
+        <li>💾 Your answers save on this iPad automatically.</li>
+        <li>🎉 Answer all 14 questions to see your score.</li>
+      </ul>
+    </div>
+  </div>
+  <svg class="hero-front" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
+    <g class="mover">
+      <path d="M-300 80 C 0 40, 300 100, 600 60 S 1100 70, 1300 50" fill="none" stroke="#7fb0ff" stroke-width="6"/>
+      <g fill="#7fb0ff" id="heroTris"></g>
+    </g>
+  </svg>
+</header>
+
+<main>
+
+<!-- PART 1 -->
+<section class="part" id="p1">
+  <div class="part-head">
+    <div><span class="step">Part 1</span><h2>What is an air mass?</h2></div>
+    <button class="listen" data-read="t1">🔊 Listen</button>
+  </div>
+  <div class="teach" id="t1">
+    <p>An <b>air mass</b> is a huge body of air that has about the same <b>temperature</b> and <b>humidity</b> all the way through. Humidity means how much water vapor is in the air. Some air masses are bigger than several states put together!</p>
+    <p>An air mass forms when air sits still over one area for days or weeks. The air slowly takes on the traits of the surface below it. The place where an air mass forms is called its <b>source region</b>.</p>
+    <p>Think of the air like a sponge. If it sits over warm ocean water, it soaks up heat and moisture, so it becomes warm and humid. If it sits over a frozen part of Canada, it gets cold and dry.</p>
+    <div class="big-idea">🌎 <b>Big idea:</b> An air mass carries the weather of its source region with it when it moves. When a new air mass moves over your town, your weather changes.</div>
+  </div>
+  <div class="vocab"><span>air mass</span><span>humidity</span><span>source region</span><span>temperature</span></div>
+  <div class="checks-title">✏️ Check your understanding</div>
+  <div class="checks" data-checks="1"></div>
+</section>
+
+<!-- PART 2 -->
+<section class="part" id="p2">
+  <div class="part-head">
+    <div><span class="step">Part 2</span><h2>The four types of air masses</h2></div>
+    <button class="listen" data-read="t2">🔊 Listen</button>
+  </div>
+  <div class="teach" id="t2">
+    <p>Scientists name air masses with two letters. The <b>first letter</b> tells whether it formed over land or water. The <b>second letter</b> tells whether it formed in a warm place or a cold place.</p>
+    <p>A lowercase <b>c</b> stands for <b>continental</b>. It formed over land, so it is <b>dry</b>. A lowercase <b>m</b> stands for <b>maritime</b>. It formed over water, so it is <b>humid</b>.</p>
+    <p>A capital <b>T</b> stands for <b>tropical</b>. It formed near the equator, so it is <b>warm</b>. A capital <b>P</b> stands for <b>polar</b>. It formed far to the north, so it is <b>cold</b>.</p>
+  </div>
+
+  <h3 style="margin-top:18px">🧩 Build an air mass name</h3>
+  <div class="builder">
+    <div><b>1. Where did it form?</b>
+      <div class="seg" id="segA">
+        <button data-v="c"><b>c</b>continental: over land</button>
+        <button data-v="m"><b>m</b>maritime: over water</button>
+      </div>
+    </div>
+    <div><b>2. Warm place or cold place?</b>
+      <div class="seg" id="segB">
+        <button data-v="T"><b>T</b>tropical: warm</button>
+        <button data-v="P"><b>P</b>polar: cold</button>
+      </div>
+    </div>
+    <div class="result" aria-live="polite"><div class="code" id="bCode">??</div><div id="bText">Pick one button from each row to build an air mass.</div></div>
+  </div>
+
+  <h3 style="margin-top:22px">🗺️ Where do they come from?</h3>
+  <p style="margin-top:0">Tap a circle on the map to learn about each air mass. ⭐ marks Florida.</p>
+  <div class="map-wrap">
+    <svg class="am-map" viewBox="0 0 600 440" role="img" aria-label="Map of North America showing where air masses form">
+      <path class="land" d="M110 20 L530 18 L515 110 L488 160 L496 215 L462 262 L448 300 L470 348 L462 372 L438 340 L425 300 L395 292 L330 300 L300 322 L270 368 L245 410 L220 398 L190 345 L160 285 L130 215 L102 140 Z"/>
+      <text x="300" y="210" text-anchor="middle" font-family="Lexend,Verdana" font-size="18" font-weight="700" fill="#3d5a2a" opacity=".55">United States</text>
+      <text x="300" y="70" text-anchor="middle" font-family="Lexend,Verdana" font-size="16" font-weight="700" fill="#3d5a2a" opacity=".55">Canada</text>
+      <text x="40" y="300" font-family="Lexend,Verdana" font-size="15" font-weight="700" fill="#1f5a80" opacity=".8">Pacific Ocean</text>
+      <text x="505" y="420" font-family="Lexend,Verdana" font-size="15" font-weight="700" fill="#1f5a80" opacity=".8" text-anchor="middle">Atlantic Ocean</text>
+      <text x="345" y="385" font-family="Lexend,Verdana" font-size="14" font-weight="700" fill="#1f5a80" opacity=".8" text-anchor="middle">Gulf of Mexico</text>
+      <g stroke="#ffffff" stroke-width="4" fill="none" opacity=".8" stroke-dasharray="10 8">
+        <path d="M300 95 L310 175"/><path d="M95 150 L190 185"/><path d="M520 120 L455 165"/>
+        <path d="M225 330 L260 260"/><path d="M335 345 L330 270"/><path d="M520 290 L470 255"/>
+      </g>
+      <g class="am" data-am="cP" tabindex="0" role="button" aria-label="cP air mass"><circle cx="300" cy="95" r="34" fill="#2563d9"/><text x="300" y="103" text-anchor="middle">cP</text></g>
+      <g class="am" data-am="mPw" tabindex="0" role="button" aria-label="mP air mass from the Pacific"><circle cx="70" cy="140" r="34" fill="#0f9c95"/><text x="70" y="148" text-anchor="middle">mP</text></g>
+      <g class="am" data-am="mPe" tabindex="0" role="button" aria-label="mP air mass from the Atlantic"><circle cx="545" cy="110" r="34" fill="#0f9c95"/><text x="545" y="118" text-anchor="middle">mP</text></g>
+      <g class="am" data-am="cT" tabindex="0" role="button" aria-label="cT air mass"><circle cx="210" cy="345" r="34" fill="#e08a1e"/><text x="210" y="353" text-anchor="middle">cT</text></g>
+      <g class="am" data-am="mTg" tabindex="0" role="button" aria-label="mT air mass from the Gulf of Mexico"><circle cx="350" cy="345" r="34" fill="#e0393e"/><text x="350" y="353" text-anchor="middle">mT</text></g>
+      <g class="am" data-am="mTa" tabindex="0" role="button" aria-label="mT air mass from the Atlantic"><circle cx="545" cy="300" r="34" fill="#e0393e"/><text x="545" y="308" text-anchor="middle">mT</text></g>
+      <text x="452" y="330" font-size="26" text-anchor="middle">⭐</text>
+    </svg>
+    <div class="am-info" id="amInfo" aria-live="polite">
+      <div class="code">👆</div>
+      <p>Tap any circle on the map. Each one shows where an air mass forms. The dashed lines show the direction it often travels.</p>
+    </div>
+  </div>
+  <div class="checks-title">✏️ Check your understanding</div>
+  <div class="checks" data-checks="2"></div>
+</section>
+
+<!-- PART 3 -->
+<section class="part" id="p3">
+  <div class="part-head">
+    <div><span class="step">Part 3</span><h2>Weather fronts: where air masses meet</h2></div>
+    <button class="listen" data-read="t3">🔊 Listen</button>
+  </div>
+  <div class="teach" id="t3">
+    <p>Air masses do not mix together easily. When two different air masses meet, they form a boundary called a <b>front</b>.</p>
+    <p>Why don’t they mix? Cold air is more <b>dense</b> than warm air. That means cold air is heavier, so it sinks and stays near the ground. Warm air is less dense, so it gets pushed up and rises.</p>
+    <p>When warm, moist air rises, it cools. The water vapor in it condenses into clouds, and that can make rain. That is why fronts often bring <b>clouds, rain, wind changes, and temperature changes</b>. There are four kinds of fronts. Tap each tab to see how they work, then tap Play to watch the air move.</p>
+  </div>
+  <div class="vocab"><span>front</span><span>dense</span><span>condense</span><span>precipitation</span></div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-f="cold" aria-selected="true">❄️ Cold front</button>
+    <button role="tab" data-f="warm" aria-selected="false">☀️ Warm front</button>
+    <button role="tab" data-f="stat" aria-selected="false">⏸️ Stationary front</button>
+    <button role="tab" data-f="occ" aria-selected="false">🔄 Occluded front</button>
+  </div>
+
+  <!-- COLD -->
+  <div class="fpanel show" data-panel="cold">
+    <div class="part-head"><h3 style="margin:0">❄️ Cold front</h3><button class="listen" data-read="fcold">🔊 Listen</button></div>
+    <div class="xsec-wrap" style="margin-top:10px">
+      <svg class="xsec" viewBox="0 0 600 260" role="img" aria-label="Cold air pushing under warm air and lifting it up into a tall storm cloud">
+        <rect x="0" y="0" width="600" height="230" class="warmair"/>
+        <g class="slide"><path class="coldair" d="M-40 230 L-40 70 C 140 70, 250 140, 300 230 Z"/></g>
+        <path class="arrow" stroke="#d1402f" d="M420 210 L340 205 C 320 170, 320 120, 330 80"/>
+        <g class="lift">
+          <path class="cloud" d="M285 120 C 270 120 265 95 285 90 C 280 60 315 55 325 70 C 330 30 380 30 385 60 C 405 50 430 70 420 90 C 445 95 440 125 415 125 Z"/>
+          <path class="cloud" d="M260 50 C 300 30 420 30 455 48 C 420 60 300 62 260 50 Z"/>
+        </g>
+        <g><line class="drop" x1="300" y1="135" x2="295" y2="150"/><line class="drop" x1="325" y1="140" x2="320" y2="155" style="animation-delay:.3s"/><line class="drop" x1="350" y1="135" x2="345" y2="150" style="animation-delay:.6s"/><line class="drop" x1="375" y1="140" x2="370" y2="155" style="animation-delay:.15s"/><line class="drop" x1="400" y1="135" x2="395" y2="150" style="animation-delay:.45s"/></g>
+        <text x="370" y="22" font-size="22">⚡</text>
+        <rect x="0" y="230" width="600" height="30" class="ground"/>
+        <text x="40" y="200" fill="#0a2b6b">Cold air</text>
+        <text x="470" y="190" fill="#7a2410">Warm air</text>
+        <text x="40" y="252" fill="#fff">Front moves this way ➜</text>
+      </svg>
+      <button class="play" data-play>▶ Play</button>
+    </div>
+    <div id="fcold" class="fgrid">
+      <div class="fbox"><h4>🔧 How it forms</h4>A fast-moving cold air mass runs into a warm air mass. The heavy cold air plows <b>under</b> the warm air and shoves it <b>straight up</b>, fast.</div>
+      <div class="fbox"><h4>⛈️ Weather it brings</h4>Tall storm clouds, thunderstorms, gusty winds, and heavy rain. The storms usually pass in a few hours.</div>
+      <div class="fbox"><h4>🌤️ After it passes</h4>Cooler and drier air, clear blue skies, and the wind often switches to blow from the north or northwest.</div>
+      <div class="fbox"><h4>🗺️ Map symbol</h4>A blue line with triangles. The triangles point the way the front is moving.
+        <svg class="symbol" viewBox="0 0 300 50" aria-hidden="true"><line x1="10" y1="34" x2="290" y2="34" stroke="#2563d9" stroke-width="5"/><g fill="#2563d9"><polygon points="38,34 62,34 50,14"/><polygon points="108,34 132,34 120,14"/><polygon points="178,34 202,34 190,14"/><polygon points="248,34 272,34 260,14"/></g></svg>
+      </div>
+    </div>
+    <p class="fbox" style="margin-top:12px">🌴 <b>In Florida:</b> Most of our cold fronts come in fall and winter. A line of storms rolls through, and then the next morning feels cool and crisp. That cool, dry air is a cP air mass from Canada.</p>
+  </div>
+
+  <!-- WARM -->
+  <div class="fpanel" data-panel="warm">
+    <div class="part-head"><h3 style="margin:0">☀️ Warm front</h3><button class="listen" data-read="fwarm">🔊 Listen</button></div>
+    <div class="xsec-wrap" style="margin-top:10px">
+      <svg class="xsec" viewBox="0 0 600 260" role="img" aria-label="Warm air sliding gently up over cold air, making a wide layer of clouds">
+        <rect x="0" y="0" width="600" height="230" class="warmair"/>
+        <path class="coldair" d="M640 230 L640 85 L130 230 Z"/>
+        <path class="arrow" stroke="#d1402f" d="M30 205 L150 205 C 260 175, 380 140, 520 100"/>
+        <g class="slide">
+          <path class="cloud" d="M190 150 C 230 132 330 128 380 140 C 340 158 230 162 190 150 Z"/>
+          <path class="cloud" d="M300 112 C 350 95 460 92 520 104 C 470 122 350 124 300 112 Z"/>
+          <path class="cloud" d="M430 60 C 470 50 560 48 600 56 C 560 66 470 68 430 60 Z" opacity=".75"/>
+        </g>
+        <g><line class="drop" x1="210" y1="165" x2="208" y2="175"/><line class="drop" x1="240" y1="168" x2="238" y2="178" style="animation-delay:.4s"/><line class="drop" x1="270" y1="165" x2="268" y2="175" style="animation-delay:.2s"/><line class="drop" x1="300" y1="168" x2="298" y2="178" style="animation-delay:.6s"/><line class="drop" x1="330" y1="165" x2="328" y2="175" style="animation-delay:.1s"/><line class="drop" x1="360" y1="168" x2="358" y2="178" style="animation-delay:.5s"/></g>
+        <rect x="0" y="230" width="600" height="30" class="ground"/>
+        <text x="30" y="80" fill="#7a2410">Warm air</text>
+        <text x="470" y="200" fill="#0a2b6b">Cold air</text>
+        <text x="40" y="252" fill="#fff">Front moves this way ➜</text>
+      </svg>
+      <button class="play" data-play>▶ Play</button>
+    </div>
+    <div id="fwarm" class="fgrid">
+      <div class="fbox"><h4>🔧 How it forms</h4>A warm air mass moves into an area where cold air is slowly leaving. The lighter warm air <b>slides gently up and over</b> the cold air, like walking up a long ramp.</div>
+      <div class="fbox"><h4>🌧️ Weather it brings</h4>A wide blanket of gray clouds and steady, light rain or drizzle that can last a day or more.</div>
+      <div class="fbox"><h4>🌡️ After it passes</h4>Warmer, more humid air moves in, and skies may clear.</div>
+      <div class="fbox"><h4>🗺️ Map symbol</h4>A red line with half circles. The half circles point the way the front is moving.
+        <svg class="symbol" viewBox="0 0 300 50" aria-hidden="true"><line x1="10" y1="34" x2="290" y2="34" stroke="#e0393e" stroke-width="5"/><g fill="#e0393e"><path d="M38 34 A12 12 0 0 1 62 34 Z"/><path d="M108 34 A12 12 0 0 1 132 34 Z"/><path d="M178 34 A12 12 0 0 1 202 34 Z"/><path d="M248 34 A12 12 0 0 1 272 34 Z"/></g></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATIONARY -->
+  <div class="fpanel" data-panel="stat">
+    <div class="part-head"><h3 style="margin:0">⏸️ Stationary front</h3><button class="listen" data-read="fstat">🔊 Listen</button></div>
+    <div class="xsec-wrap" style="margin-top:10px">
+      <svg class="xsec" viewBox="0 0 600 260" role="img" aria-label="Cold air and warm air pushing against each other with neither one moving, clouds and rain staying in place">
+        <rect x="0" y="0" width="600" height="230" class="warmair"/>
+        <path class="coldair" d="M-10 230 L-10 60 L 240 60 C 270 120, 300 180, 330 230 Z"/>
+        <path class="arrow" stroke="#2563d9" d="M60 190 L190 190"/>
+        <path class="arrow" stroke="#d1402f" d="M540 190 L400 190"/>
+        <path class="cloud" d="M240 95 C 225 90 230 65 255 68 C 260 45 310 42 320 62 C 345 55 365 75 352 92 Z"/>
+        <path class="cloud" d="M300 130 C 285 125 290 100 315 103 C 320 80 370 78 380 98 C 405 92 420 112 408 128 Z"/>
+        <g><line class="drop" x1="260" y1="105" x2="258" y2="117"/><line class="drop" x1="290" y1="108" x2="288" y2="120" style="animation-delay:.4s"/><line class="drop" x1="330" y1="140" x2="328" y2="152" style="animation-delay:.2s"/><line class="drop" x1="360" y1="142" x2="358" y2="154" style="animation-delay:.6s"/></g>
+        <rect x="0" y="230" width="600" height="30" class="ground"/>
+        <text x="40" y="215" fill="#0a2b6b">Cold air ➜</text>
+        <text x="440" y="215" fill="#7a2410">⬅ Warm air</text>
+        <text x="200" y="252" fill="#fff">Stuck! Neither side wins.</text>
+      </svg>
+      <button class="play" data-play>▶ Play</button>
+    </div>
+    <div id="fstat" class="fgrid">
+      <div class="fbox"><h4>🔧 How it forms</h4>A cold air mass and a warm air mass meet, but <b>neither one is strong enough</b> to push the other out of the way. The front barely moves.</div>
+      <div class="fbox"><h4>🌧️ Weather it brings</h4>Clouds and rain that can hang over the same place for <b>several days</b>. This can cause flooding.</div>
+      <div class="fbox"><h4>➡️ What happens next</h4>When one air mass finally gets stronger, the front starts moving again and turns into a cold front or a warm front.</div>
+      <div class="fbox"><h4>🗺️ Map symbol</h4>A line that switches between blue triangles and red half circles, on <b>opposite sides</b> of the line.
+        <svg class="symbol" viewBox="0 0 300 54" aria-hidden="true"><line x1="10" y1="27" x2="80" y2="27" stroke="#2563d9" stroke-width="5"/><line x1="80" y1="27" x2="150" y2="27" stroke="#e0393e" stroke-width="5"/><line x1="150" y1="27" x2="220" y2="27" stroke="#2563d9" stroke-width="5"/><line x1="220" y1="27" x2="290" y2="27" stroke="#e0393e" stroke-width="5"/><g fill="#2563d9"><polygon points="33,27 57,27 45,47"/><polygon points="173,27 197,27 185,47"/></g><g fill="#e0393e"><path d="M103 27 A12 12 0 0 1 127 27 Z"/><path d="M243 27 A12 12 0 0 1 267 27 Z"/></g></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCCLUDED -->
+  <div class="fpanel" data-panel="occ">
+    <div class="part-head"><h3 style="margin:0">🔄 Occluded front</h3><button class="listen" data-read="focc">🔊 Listen</button></div>
+    <div class="xsec-wrap" style="margin-top:10px">
+      <svg class="xsec" viewBox="0 0 600 260" role="img" aria-label="Cold air catching up to cool air and lifting the warm air off the ground">
+        <rect x="0" y="0" width="600" height="230" fill="transparent"/>
+        <g class="lift"><path class="warmair" style="opacity:.8" d="M170 110 C 230 40, 380 40, 440 110 C 380 95, 230 95, 170 110 Z"/>
+          <text x="262" y="78" fill="#7a2410">Warm air</text></g>
+        <g class="slide"><path class="coldair" d="M-40 230 L-40 90 C 150 90, 260 140, 305 230 Z"/></g>
+        <path class="coolair" d="M640 230 L640 100 C 470 100, 360 150, 305 230 Z"/>
+        <path class="cloud" d="M230 40 C 215 35 220 12 245 15 C 255 -5 320 -5 330 12 C 360 5 385 25 370 40 Z"/>
+        <g><line class="drop" x1="250" y1="48" x2="248" y2="60"/><line class="drop" x1="285" y1="50" x2="283" y2="62" style="animation-delay:.4s"/><line class="drop" x1="320" y1="48" x2="318" y2="60" style="animation-delay:.2s"/></g>
+        <rect x="0" y="230" width="600" height="30" class="ground"/>
+        <text x="30" y="200" fill="#0a2b6b">Cold air</text>
+        <text x="480" y="200" fill="#0a2b6b">Cool air</text>
+        <text x="150" y="252" fill="#fff">Warm air is cut off from the ground</text>
+      </svg>
+      <button class="play" data-play>▶ Play</button>
+    </div>
+    <div id="focc" class="fgrid">
+      <div class="fbox"><h4>🔧 How it forms</h4>Cold fronts move faster than warm fronts. When a cold front <b>catches up</b> to a warm front, the warm air gets trapped between two cooler air masses and is <b>lifted completely off the ground</b>.</div>
+      <div class="fbox"><h4>🌧️ Weather it brings</h4>Cloudy skies and rain or snow. The weather is usually less wild than a cold front and calms down as the storm system weakens.</div>
+      <div class="fbox"><h4>💡 Remember it</h4>“Occluded” means <b>blocked</b> or <b>closed off</b>. The warm air is closed off from the ground.</div>
+      <div class="fbox"><h4>🗺️ Map symbol</h4>A purple line with triangles and half circles on the <b>same side</b>.
+        <svg class="symbol" viewBox="0 0 300 50" aria-hidden="true"><line x1="10" y1="34" x2="290" y2="34" stroke="#7b3fb5" stroke-width="5"/><g fill="#7b3fb5"><polygon points="38,34 62,34 50,14"/><path d="M108 34 A12 12 0 0 1 132 34 Z"/><polygon points="178,34 202,34 190,14"/><path d="M248 34 A12 12 0 0 1 272 34 Z"/></g></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="checks-title">✏️ Check your understanding</div>
+  <div class="checks" data-checks="3"></div>
+</section>
+
+<!-- PART 4 -->
+<section class="part" id="p4">
+  <div class="part-head">
+    <div><span class="step">Part 4</span><h2>Florida weather and the big picture</h2></div>
+    <button class="listen" data-read="t4">🔊 Listen</button>
+  </div>
+  <div class="teach" id="t4">
+    <p>Air masses and fronts don’t wander around randomly. High in the sky, a fast river of wind called the <b>jet stream</b> blows from <b>west to east</b> across the United States. It steers air masses and fronts, which is why weather in the U.S. usually moves from west to east.</p>
+    <p>In <b>summer</b>, the jet stream stays far to the north. Florida sits in warm, humid <b>maritime tropical</b> air from the Gulf of Mexico and the Atlantic Ocean almost every day. The sun heats that moist air, it rises, and we get our famous afternoon thunderstorms.</p>
+    <p>In <b>winter</b>, the jet stream dips farther south. That lets cold fronts push <b>continental polar</b> air from Canada all the way down to Florida. That is when we pull out our jackets!</p>
+    <p>Scientists track these changes with <b>measurements</b>: temperature, air pressure, humidity, wind direction and speed, and precipitation. A big change in these numbers is a clue that a front just passed.</p>
+    <p>On weather maps, a big <b>L</b> marks an area of low pressure. Fronts usually stretch out from a low like spokes. A big <b>H</b> marks high pressure, which usually means calm, clear weather.</p>
+  </div>
+  <div class="vocab"><span>jet stream</span><span>air pressure</span><span>high pressure (H)</span><span>low pressure (L)</span></div>
+
+  <h3 style="margin-top:18px">🗺️ Read the weather map</h3>
+  <p style="margin-top:0">Use this map to answer question 12.</p>
+  <svg class="fl-map" viewBox="0 0 600 400" role="img" aria-label="Weather map of the southeastern United States. A low pressure center is over Georgia. A cold front stretches southwest from the low with triangles pointing southeast toward Florida. A warm front stretches east from the low.">
+    <path class="land" d="M0 0 L600 0 L600 110 L540 140 L495 190 L468 245 L478 300 L492 350 L482 382 L462 378 L438 330 L418 285 L398 262 L360 255 L300 262 L230 250 L160 268 L80 250 L0 262 Z"/>
+    <text x="140" y="330" fill="#1f5a80">Gulf of Mexico</text>
+    <text x="500" y="250" fill="#1f5a80" text-anchor="middle">Atlantic</text>
+    <g id="mapFronts"></g>
+    <text x="330" y="102" style="font-family:'Titan One',Verdana,sans-serif;font-size:44px;fill:#c9353a;font-weight:400" text-anchor="middle">L</text>
+    <text x="458" y="318" style="font-size:26px" text-anchor="middle">⭐</text>
+    <text x="458" y="342" style="font-size:14px" text-anchor="middle">Central Florida</text>
+  </svg>
+  <div class="checks-title">✏️ Check your understanding</div>
+  <div class="checks" data-checks="4"></div>
+</section>
+
+<section class="part" id="results" aria-live="polite">
+  <h2 style="color:#fff">🎉 You finished!</h2>
+  <div class="score" id="scoreBig">0/14</div>
+  <p id="scoreMsg"></p>
+  <p id="review"></p>
+  <p>📸 Take a screenshot of this score and turn it in on Canvas.</p>
+  <button id="again">🎉 Celebrate again</button>
+</section>
+
+</main>
+<footer>Florida science standards: SC.6.E.7.3 and SC.6.E.7.2</footer>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+const STORE = 'airmass-fronts-v1';
+let state = {answers:{}, celebrated:false};
+try { const s = localStorage.getItem(STORE); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
+
+/* hero triangles */
+(function(){
+  const g = document.getElementById('heroTris'); let h='';
+  for (let x=-260; x<1300; x+=110){
+    const y = 60 + 10*Math.sin(x/160);
+    h += '<polygon points="'+(x-14)+','+(y+4)+' '+(x+14)+','+(y+4)+' '+x+','+(y-20)+'"/>';
+  }
+  g.innerHTML = h;
+})();
+
+/* ---------- speech ---------- */
+let speakingBtn = null;
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return vs.find(v=>v.name==='Google US English') || vs.find(v=>v.lang==='en-US' && /Samantha/i.test(v.name)) || vs.find(v=>v.lang==='en-US') || null;
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = pickVoice;
+function stopSpeech(){ if (window.speechSynthesis) speechSynthesis.cancel(); if (speakingBtn){ speakingBtn.classList.remove('on'); speakingBtn.dataset.label && (speakingBtn.innerHTML = speakingBtn.dataset.label); } speakingBtn=null; }
+function speak(text, btn){
+  if (!window.speechSynthesis) return;
+  const same = speakingBtn===btn; stopSpeech(); if (same) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/\s+/g,' ').replace(/[➜⬅]/g,''));
+  const v = pickVoice(); if (v){ u.voice=v; u.lang=v.lang; } else u.lang='en-US';
+  u.rate = .95;
+  if (btn){ btn.dataset.label = btn.innerHTML; btn.innerHTML='⏹ Stop'; btn.classList.add('on'); speakingBtn=btn; }
+  u.onend = ()=>{ if (speakingBtn===btn) stopSpeech(); };
+  speechSynthesis.speak(u);
+}
+document.querySelectorAll('.listen').forEach(b=>{
+  b.addEventListener('click',()=>{ const el=document.getElementById(b.dataset.read); speak(el.innerText, b); });
+});
+
+/* ---------- air mass name builder ---------- */
+const AM = {
+  cT:{name:'Continental tropical', t:'Hot and dry', where:'Forms over the deserts of northern Mexico and the southwestern United States.', fl:'Brings heat waves to the Southwest. It rarely reaches Florida.'},
+  mT:{name:'Maritime tropical', t:'Warm and humid', where:'Forms over warm ocean water like the Gulf of Mexico and the Atlantic Ocean.', fl:'This is Florida’s everyday air mass! It brings our hot, sticky summers and afternoon thunderstorms.'},
+  cP:{name:'Continental polar', t:'Cold and dry', where:'Forms over the cold land of northern Canada.', fl:'Cold fronts push it south in winter. It gives Florida its chilly, dry, sunny days.'},
+  mP:{name:'Maritime polar', t:'Cool and humid', where:'Forms over the cold northern Pacific Ocean and the North Atlantic Ocean.', fl:'Brings cool, rainy or foggy weather to the West Coast and New England.'}
+};
+let pickA=null, pickB=null;
+function bindSeg(id, set){
+  document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); set(b.dataset.v); showBuild();
+  }));
+}
+bindSeg('segA', v=>pickA=v); bindSeg('segB', v=>pickB=v);
+function showBuild(){
+  document.getElementById('bCode').textContent = (pickA||'?')+(pickB||'?');
+  if (pickA && pickB){ const a=AM[pickA+pickB];
+    document.getElementById('bText').innerHTML = '<b>'+a.name+': '+a.t+'.</b> '+a.where+' '+a.fl;
+  }
+}
+
+/* ---------- air mass map ---------- */
+const MAP = {
+  cP:['cP','cP',' from northern Canada'], mPw:['mP','mP',' from the North Pacific'], mPe:['mP','mP',' from the North Atlantic'],
+  cT:['cT','cT',' from the Mexican desert'], mTg:['mT','mT',' from the Gulf of Mexico'], mTa:['mT','mT',' from the Atlantic']
+};
+const colors = {cP:'#2563d9', mP:'#0f9c95', cT:'#e08a1e', mT:'#e0393e'};
+function showAM(g){
+  document.querySelectorAll('.am').forEach(x=>x.classList.remove('sel')); g.classList.add('sel');
+  const k = MAP[g.dataset.am][0], a = AM[k], wet = k[0]==='m', warm = k[1]==='T';
+  document.getElementById('amInfo').innerHTML =
+    '<div class="code" style="color:'+colors[k]+'">'+k+'</div><b>'+a.name+MAP[g.dataset.am][2]+'</b>'+
+    '<div><span class="tag">'+(warm?'🌡️ warm':'🥶 cold')+'</span><span class="tag">'+(wet?'💧 humid':'🏜️ dry')+'</span></div>'+
+    '<p>'+a.where+'</p><p>🌴 '+a.fl+'</p>';
+}
+document.querySelectorAll('.am').forEach(g=>{
+  g.addEventListener('click',()=>showAM(g));
+  g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); showAM(g);} });
+});
+
+/* ---------- front tabs + play ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+  b.setAttribute('aria-selected','true');
+  document.querySelectorAll('.fpanel').forEach(p=>p.classList.toggle('show', p.dataset.panel===b.dataset.f));
+  stopSpeech();
+}));
+document.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>{
+  const svg = b.parentElement.querySelector('svg'); const on = svg.classList.toggle('playing');
+  b.textContent = on ? '⏸ Pause' : '▶ Play';
+}));
+
+/* ---------- map fronts ---------- */
+function frontPath(pts, type, color){
+  let d='M'+pts.map(p=>p.join(' ')).join(' L');
+  let h='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-linejoin="round"/>';
+  for (let i=0;i<pts.length-1;i++){
+    const [x1,y1]=pts[i], [x2,y2]=pts[i+1];
+    const len=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/len, uy=(y2-y1)/len;
+    // normal points to the right-hand side of travel direction along the path
+    const nx=uy, ny=-ux;
+    const mx=(x1+x2)/2, my=(y1+y2)/2, s=10;
+    if (type==='cold'){
+      h+='<polygon fill="'+color+'" points="'+(mx-ux*s)+','+(my-uy*s)+' '+(mx+ux*s)+','+(my+uy*s)+' '+(mx+nx*15)+','+(my+ny*15)+'"/>';
+    } else {
+      const ang=Math.atan2(uy,ux)*180/Math.PI;
+      h+='<path fill="'+color+'" transform="translate('+mx+' '+my+') rotate('+ang+')" d="M-10 0 A10 10 0 0 1 10 0 Z"/>';
+    }
+  }
+  return h;
+}
+document.getElementById('mapFronts').innerHTML =
+  frontPath([[318,108],[285,140],[250,172],[212,205],[172,238],[130,262]],'cold','#2563d9') +
+  frontPath([[345,95],[395,100],[445,108],[495,118],[545,128]],'warm','#e0393e');
+
+/* ---------- questions ---------- */
+const Q = [
+ {s:1, p:'Which choice best describes an air mass?', o:['A thin line where two clouds touch','A huge body of air with about the same temperature and humidity throughout','A small gust of wind near the ground','The air trapped inside a thunderstorm cloud'], a:1,
+  e:'An air mass is huge, and its temperature and humidity are about the same all the way through.'},
+ {s:1, p:'An air mass sits over the warm Gulf of Mexico for a week. What will it most likely be like?', o:['Cold and dry','Cold and humid','Warm and humid','Warm and dry'], a:2,
+  e:'Warm water heats the air, and water evaporates into it. The air takes on the traits of its source region: warm and humid.'},
+ {s:2, p:'In the name “mT,” what does the lowercase m tell you?', o:['It formed over water, so it is humid','It formed over mountains, so it is cold','It moves very fast','It formed over land, so it is dry'], a:0,
+  e:'m stands for maritime. It formed over water, so it carries a lot of moisture.'},
+ {s:2, p:'Which air mass gives Florida its chilly, dry, sunny winter days after a cold front?', o:['mT','cT','mP','cP'], a:3,
+  e:'Continental polar (cP) air forms over cold, dry land in Canada. Cold fronts push it south to Florida in winter.'},
+ {s:2, p:'An air mass forms over the hot desert in northern Mexico. What is its name?', o:['mP','cT','mT','cP'], a:1,
+  e:'Desert = over land (c) and hot (T). That makes it continental tropical, cT.'},
+ {s:2, p:'Florida’s hot, sticky summers come mostly from which air mass?', o:['Maritime tropical (mT)','Continental polar (cP)','Maritime polar (mP)','Continental tropical (cT)'], a:0,
+  e:'Maritime tropical air from the Gulf of Mexico and Atlantic is warm and humid. It covers Florida most of the summer.'},
+ {s:3, p:'What is a weather front?', o:['A storm that only happens at the beach','The boundary where two different air masses meet','The front page of a weather report','A place where the air is perfectly calm'], a:1,
+  e:'A front is the boundary between two air masses with different temperatures and densities.'},
+ {s:3, p:'A cold front shoves warm air straight up quickly. What weather does it usually bring?', o:['Days of light drizzle, then warmer air','No clouds at all','Thunderstorms and heavy rain for a short time, then cooler, drier air','Fog that lasts all week'], a:2,
+  e:'Warm air pushed up fast builds tall storm clouds. Storms pass quickly, and cooler, drier air follows.'},
+ {s:3, p:'On a weather map, you see a red line with half circles. What kind of front is it?', o:['Cold front','Occluded front','Stationary front','Warm front'], a:3,
+  e:'A warm front is drawn as a red line with half circles pointing the way it moves.'},
+ {s:3, p:'Rain falls over the same town for four days because neither air mass is strong enough to push the other away. Which front is causing this?', o:['Stationary front','Cold front','Warm front','Occluded front'], a:0,
+  e:'A stationary front barely moves, so its clouds and rain can sit over one place for days.'},
+ {s:3, p:'How does an occluded front form?', o:['Two warm air masses crash together','A faster cold front catches up to a warm front and lifts the warm air off the ground','The jet stream stops blowing','Ocean water freezes'], a:1,
+  e:'Cold fronts move faster than warm fronts. When one catches up, the warm air is lifted and cut off from the ground.'},
+ {s:4, p:'Look at the weather map. The cold front is moving toward Central Florida. What weather will Central Florida most likely have over the next day or two?', o:['Weeks of hot, humid weather with no change','A blizzard with deep snow','Steady drizzle for five days, then warmer air','A line of storms, then cooler and drier air'], a:3,
+  e:'The blue triangles point toward Florida. Cold fronts bring a short burst of storms, then cooler, drier air.'},
+ {s:4, p:'What steers air masses and fronts across the United States from west to east?', o:['Ocean tides','The jet stream','Earthquakes','The Moon'], a:1,
+  e:'The jet stream is a fast river of wind high in the sky. It blows west to east and steers weather systems.'},
+ {s:4, p:'A student recorded this weather data before and after a front passed. Which front passed?', o:['Warm front','Stationary front','Cold front','No front passed'], a:2,
+  table:'<div class="table-scroll"><table class="data-table"><tr><th></th><th>Temperature</th><th>Humidity</th><th>Wind from the</th></tr><tr><td>Before</td><td>84°F</td><td>80%</td><td>South</td></tr><tr><td>After</td><td>62°F</td><td>35%</td><td>Northwest</td></tr></table></div>',
+  say:'Before: 84 degrees, 80 percent humidity, wind from the south. After: 62 degrees, 35 percent humidity, wind from the northwest.',
+  e:'The temperature dropped, the air got much drier, and the wind switched to the northwest. Those are clues that a cold front passed.'}
+];
+const L = ['A','B','C','D'];
+const total = Q.length;
+
+function render(){
+  Q.forEach((q,i)=>{
+    const box = document.querySelector('[data-checks="'+q.s+'"]');
+    const el = document.createElement('div'); el.className='q'; el.id='q'+i;
+    el.innerHTML = '<div class="q-top"><span class="q-num">'+(i+1)+'</span><button class="mini" aria-label="Listen to question '+(i+1)+'">🔊</button></div>'+
+      '<div class="q-prompt">'+q.p+'</div>'+(q.table||'')+
+      '<div class="opts">'+q.o.map((t,j)=>'<button class="opt" data-j="'+j+'"><span class="let">'+L[j]+'</span><span>'+t+'</span></button>').join('')+'</div>'+
+      '<div class="fb" role="status"></div>';
+    box.appendChild(el);
+    el.querySelector('.mini').addEventListener('click',e=>{
+      speak(q.p+' '+(q.say||'')+' '+q.o.map((t,j)=>L[j]+'. '+t+'.').join(' '), e.currentTarget);
+    });
+    el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      if (state.answers[i]!==undefined) return;
+      state.answers[i] = +b.dataset.j; save(); paint(i); stopSpeech(); progress(true);
+    }));
+    if (state.answers[i]!==undefined) paint(i);
+  });
+}
+function paint(i){
+  const q=Q[i], el=document.getElementById('q'+i), pick=state.answers[i], ok=pick===q.a;
+  el.querySelectorAll('.opt').forEach(b=>{
+    const j=+b.dataset.j; b.disabled=true;
+    if (j===q.a) b.classList.add('right'); else if (j===pick) b.classList.add('wrong'); else b.classList.add('dim');
+  });
+  const fb=el.querySelector('.fb'); fb.className='fb show '+(ok?'good':'bad');
+  fb.innerHTML = (ok?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> The answer is '+L[q.a]+'. ')+q.e;
+}
+function progress(fromClick){
+  const done = Object.keys(state.answers).length;
+  const right = Object.keys(state.answers).filter(k=>state.answers[k]===Q[k].a).length;
+  document.getElementById('fill').style.width = (done/total*100)+'%';
+  document.getElementById('count').textContent = done+' / '+total+' answered';
+  if (done===total){
+    const r=document.getElementById('results'); r.classList.add('show');
+    document.getElementById('scoreBig').textContent = right+'/'+total;
+    const pct = right/total;
+    document.getElementById('scoreMsg').textContent = pct>=.9 ? '🌟 Weather expert! You could be on the evening news.' : pct>=.7 ? '⛅ Great forecasting! You really know your air masses and fronts.' : '🌦️ Good effort! Look back at the parts you missed and try explaining them to a partner.';
+    const missed = Q.map((q,i)=>state.answers[i]!==q.a ? i+1 : null).filter(Boolean);
+    document.getElementById('review').textContent = missed.length ? 'Questions to review: '+missed.join(', ') : 'You got every question right! 🏆';
+    if (fromClick && !state.celebrated){ state.celebrated=true; save(); setTimeout(()=>{ r.scrollIntoView({block:'start'}); confetti(); }, 600); }
+  }
+}
+document.getElementById('again').addEventListener('click', confetti);
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const c=document.getElementById('confetti'), x=c.getContext('2d');
+  c.width=innerWidth; c.height=innerHeight;
+  const cols=['#ffc33d','#e0393e','#2563d9','#1d8f4e','#7b3fb5','#ff8f3d','#0f9c95'];
+  const P=Array.from({length:220},()=>({x:Math.random()*c.width, y:-20-Math.random()*c.height*.6, w:6+Math.random()*8, h:8+Math.random()*10, vx:-2+Math.random()*4, vy:2+Math.random()*4, r:Math.random()*6, vr:-.2+Math.random()*.4, col:cols[Math.floor(Math.random()*cols.length)]}));
+  const start=performance.now();
+  (function tick(t){
+    x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.04; p.r+=p.vr;
+      x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.col; x.fillRect(-p.w/2,-p.h/2,p.w,p.h); x.restore(); });
+    if (t-start<4500) requestAnimationFrame(tick); else x.clearRect(0,0,c.width,c.height);
+  })(start);
+}
+
+render(); progress(false);
+})();
+</script>
+</body>
+</html>
